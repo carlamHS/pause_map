@@ -78,7 +78,7 @@ For finance, the tool may examine urgency, reversibility, missing evidence, and 
 
 ## 14. Accessibility
 
-The UI uses semantic buttons and labels, large targets, a skip link, visible focus, live regions, plain language, responsive single-column layouts, and non-colour provenance labels. Reduced-motion and increased-contrast preferences are honoured. The flow accepts short answers, optional skips, and “I don't know.” Voice UI is visibly present as a future capability but is disabled rather than faked.
+The UI uses semantic buttons and labels, large targets, a skip link, visible focus, live regions, plain language, responsive single-column layouts, and non-colour provenance labels. Reduced-motion and increased-contrast preferences are honoured. The flow accepts short answers, optional skips, and “I don't know.” Speech input is deliberately out of scope for the public demo rather than being presented as an inactive control.
 
 ## 15. Technology stack
 

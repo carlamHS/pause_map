@@ -26,7 +26,7 @@ export function Shell({ view, onNavigate, children }: Props) {
         <div><strong>Private by default</strong><small>Saved on this device</small></div>
       </div>
       <button className="nav-item" onClick={() => onNavigate('settings')}><Settings size={18} strokeWidth={1.8} /><span>Settings</span></button>
-      <button className="nav-item muted"><CircleHelp size={18} strokeWidth={1.8} /><span>About Pause Map</span></button>
+      <button className={`nav-item muted ${view === 'about' ? 'active' : ''}`} onClick={() => onNavigate('about')} aria-current={view === 'about' ? 'page' : undefined}><CircleHelp size={18} strokeWidth={1.8} /><span>About Pause Map</span></button>
     </aside>
     <header className="mobile-header">
       <Brand />

@@ -2,11 +2,12 @@
   "name": "Pause Map",
   "short_name": "Pause Map",
   "description": "A private space between the urge and the action.",
-  "start_url": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#f4f1e9",
   "theme_color": "#f4f1e9",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

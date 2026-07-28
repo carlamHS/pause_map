@@ -49,7 +49,7 @@ export type MapNode = z.infer<typeof mapNodeSchema>
 export type MapEdge = z.infer<typeof mapEdgeSchema>
 export type Reflection = z.infer<typeof reflectionSchema>
 
-export type AppView = 'home' | 'rapid' | 'deep' | 'map' | 'library' | 'settings'
+export type AppView = 'home' | 'rapid' | 'deep' | 'map' | 'library' | 'settings' | 'about'
 
 export const now = () => new Date().toISOString()
 export const uid = (prefix = 'id') => `${prefix}_${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`

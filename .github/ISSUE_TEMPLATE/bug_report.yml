@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible technical problem without sensitive reflection content.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include reflection text, personal details, crisis information, screenshots of private content, or credentials. Use a fictional example."
+  - type: checkboxes
+    attributes:
+      label: Privacy check
+      options:
+        - label: "I have removed personal and sensitive reflection content."
+          required: true
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Describe the problem with a fictional example.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser and device

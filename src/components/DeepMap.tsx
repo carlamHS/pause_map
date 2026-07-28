@@ -17,6 +17,7 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
   const [suggested, setSuggested] = useState(false)
   const [savedId, setSavedId] = useState<string>()
   const [safety, setSafety] = useState<SafetyLevel>('none')
+  const [saveError, setSaveError] = useState('')
   const current = deepSteps[step]
 
   const nodes = useMemo<MapNode[]>(() => deepSteps.slice(0, step).filter((s) => answers[s.id]).map((s) => ({
@@ -26,6 +27,8 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
   function advance() {
     const answer = draft.trim()
     if (!answer && !current.optional) return
+    const level = assessSafety(answer)
+    if (level === 'urgent') { setSafety('urgent'); return }
     setAnswers((prev) => ({ ...prev, [current.id]: answer }))
     if (step < deepSteps.length - 1) {
       const next = deepSteps[step + 1]
@@ -46,6 +49,8 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
   }
 
   async function finish() {
+    const level = assessSafety(draft)
+    if (level === 'urgent') { setSafety('urgent'); return }
     const finalAnswers = { ...answers, [current.id]: draft.trim() }
     const timestamp = now(), id = uid('reflection')
     const completeNodes: MapNode[] = deepSteps.filter((s) => finalAnswers[s.id]).map((s) => ({
@@ -53,20 +58,28 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
       provenance: { source: s.id === 'mindset' && suggested ? 'user_confirmed' : 'user', createdAt: timestamp, confirmedAt: s.id === 'mindset' && suggested ? timestamp : undefined }, status: 'confirmed',
     }))
     const edges = completeNodes.slice(1).map((node, index) => ({ id: uid('edge'), from: completeNodes[index].id, to: node.id, relation: (node.type === 'interpretation' ? 'interpreted_as' : node.type === 'value' ? 'threatened' : node.type === 'promise' ? 'promised_relief_from' : node.type === 'mindset' ? 'reframed_as' : 'followed_by') as Reflection['edges'][number]['relation'] }))
-    await onSave({ id, mode: 'deep', createdAt: timestamp, updatedAt: timestamp, title: finalAnswers.trigger?.slice(0, 64) || 'A deep reflection', status: 'completed', nodes: completeNodes, edges })
-    setSavedId(id)
+    try {
+      await onSave({ id, mode: 'deep', createdAt: timestamp, updatedAt: timestamp, title: finalAnswers.trigger?.slice(0, 64) || 'A deep reflection', status: 'completed', nodes: completeNodes, edges })
+      setSavedId(id)
+    } catch { setSaveError('This reflection could not be saved in this browser session. You can still leave or try again.') }
   }
+
+  function restart() {
+    setStep(0); setAnswers({}); setDraft(''); setSuggested(false); setSavedId(undefined); setSafety('none'); setSaveError('')
+  }
+
+  if (safety === 'urgent') return <div className="focus-page urgent-page"><SafetyNotice level="urgent" onExit={onExit} /></div>
 
   if (savedId) return <div className="focus-page complete-page map-complete">
     <div className="completion-mark"><Check /></div><span className="kicker"><span /> Reflection saved</span>
     <h1>You followed the thread<br />back to <em>choice.</em></h1>
-    <p>Your words are now arranged in a map you can inspect, rename, or revise.</p>
+    <p>Your words are now arranged in a map you can inspect later.</p>
     <div className="mini-map" aria-label="Reflection map preview">
       <div><small>OUTSIDE ME</small><span>{answers.trigger}</span></div><i>→</i>
       <div><small>INSIDE ME</small><span>{answers.interpretation || answers.urge}</span></div><i>→</i>
       <div><small>WHAT I CHOOSE</small><span>{draft}</span></div>
     </div>
-    <div className="button-row"><button className="primary-button" onClick={() => onViewMap(savedId)}>See the full map <ArrowRight size={16} /></button><button className="secondary-button" onClick={onExit}>Return home</button></div>
+    <div className="button-row"><button className="primary-button" onClick={() => onViewMap(savedId)}>See the full map <ArrowRight size={16} /></button><button className="secondary-button" onClick={restart}>Start another reflection</button><button className="text-button" onClick={onExit}>Return home</button></div>
   </div>
 
   return <div className="deep-layout">
@@ -79,13 +92,14 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
     </aside>
     <main className="deep-main">
       <div className="focus-topbar"><button className="quiet-button" onClick={goBack}><ArrowLeft size={17} /> Back</button><span className="mobile-step">{step + 1} / {deepSteps.length}</span><button className="icon-button" onClick={onExit} aria-label="Close deep map"><X size={20} /></button></div>
-      {safety !== 'none' && <SafetyNotice level={safety} onClose={() => setSafety('none')} />}
+      {safety === 'support' && <SafetyNotice level="support" onDismiss={() => setSafety('none')} />}
       <section className="question-card deep-question" aria-live="polite">
         <span className="kicker"><span /> {current.eyebrow}</span><h1>{current.question}</h1><p>{current.hint}</p>
         {current.id === 'mindset' && <div className="suggestion-note"><Sparkles size={17} /><div><strong>Starter wording—not a conclusion</strong><span>This was drafted by the offline guide from your own words. Edit it until it feels believable.</span></div></div>}
-        <div className="input-wrap"><textarea autoFocus key={current.id} value={draft} onChange={(e) => { setDraft(e.target.value); const level = assessSafety(e.target.value); if (level !== 'none') setSafety(level) }} placeholder={current.id === 'emotion' ? 'Anxious, restless, tight chest… or “I don’t know”' : 'Write what comes to mind…'} rows={current.id === 'mindset' ? 6 : 5} aria-label={current.question} />{current.id === 'mindset' && <span className="edit-badge"><Pencil size={12} /> Editable</span>}</div>
-        <div className="deep-actions">{current.optional && <button className="quiet-button" disabled={safety === 'urgent'} onClick={advance}>I’m not sure—skip</button>}<button className="primary-button" disabled={safety === 'urgent' || (!draft.trim() && !current.optional)} onClick={step === deepSteps.length - 1 ? finish : advance}>{step === deepSteps.length - 1 ? 'Save my map' : 'Add to my map'} {step === deepSteps.length - 1 ? <ShieldCheck size={17} /> : <ArrowRight size={17} />}</button></div>
+        <div className="input-wrap"><textarea autoFocus key={current.id} value={draft} onChange={(e) => { setDraft(e.target.value); setSafety(assessSafety(e.target.value)) }} placeholder={current.id === 'emotion' ? 'Anxious, restless, tight chest… or “I don’t know”' : 'Write what comes to mind…'} rows={current.id === 'mindset' ? 6 : 5} aria-label={current.question} />{current.id === 'mindset' && <span className="edit-badge"><Pencil size={12} /> Editable</span>}</div>
+        <div className="deep-actions">{current.optional && <button className="quiet-button" onClick={advance}>I’m not sure—skip</button>}<button className="primary-button" disabled={!draft.trim() && !current.optional} onClick={step === deepSteps.length - 1 ? finish : advance}>{step === deepSteps.length - 1 ? 'Save my map' : 'Add to my map'} {step === deepSteps.length - 1 ? <ShieldCheck size={17} /> : <ArrowRight size={17} />}</button></div>
       </section>
+      {saveError && <p className="form-message error" role="alert">{saveError}</p>}
       <div className="reflection-principle"><Lightbulb size={15} /><span>We are looking for what fits—not forcing a hidden explanation.</span></div>
     </main>
   </div>

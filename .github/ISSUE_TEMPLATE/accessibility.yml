@@ -1,0 +1,21 @@
+name: Accessibility problem
+description: Report an accessibility barrier without including sensitive reflection content.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include personal reflection text, screenshots of private content, or other sensitive information."
+  - type: textarea
+    attributes:
+      label: Barrier
+      description: What task was difficult or impossible?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser, device, and assistive technology

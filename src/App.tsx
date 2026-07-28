@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DeepMap } from './components/DeepMap'
+import { About } from './components/About'
 import { Home } from './components/Home'
 import { Library } from './components/Library'
 import { MapView } from './components/MapView'
@@ -31,10 +32,11 @@ export default function App() {
 
   const selected = reflections.find((item) => item.id === selectedId) || reflections[0]
   return <Shell view={view} onNavigate={setView}>
-    {view === 'home' && <Home reflections={reflections} onRapid={() => setView('rapid')} onDeep={() => setView('deep')} onOpen={openMap} />}
+    {view === 'home' && <Home reflections={reflections} onRapid={() => setView('rapid')} onDeep={() => setView('deep')} onOpen={openMap} onLibrary={() => setView('library')} onSettings={() => setView('settings')} />}
     {view === 'map' && <MapView reflection={selected} onBack={() => setView('home')} />}
     {view === 'library' && <Library reflections={reflections} onOpen={openMap} onDelete={remove} />}
     {view === 'settings' && <Settings reflections={reflections} onCleared={() => setReflections([])} onLoadSample={() => save(createSampleReflection())} />}
+    {view === 'about' && <About onRapid={() => setView('rapid')} onSettings={() => setView('settings')} />}
     {message && <div className="toast" role="status">{message}</div>}
   </Shell>
 }

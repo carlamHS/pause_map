@@ -1,0 +1,19 @@
+name: Safety or privacy concern
+description: Report a product concern without including personal or crisis information.
+labels: [safety, privacy]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not use this form for an emergency. Contact local emergency services if someone may be in immediate danger. Do not include reflection text, personal data, crisis information, credentials, or sensitive screenshots. For a vulnerability, prefer the private route in SECURITY.md."
+  - type: checkboxes
+    attributes:
+      label: Privacy check
+      options:
+        - label: "I have removed sensitive and personally identifying information."
+          required: true
+  - type: textarea
+    attributes:
+      label: Concern
+      description: Describe the minimum non-sensitive technical or product detail needed to investigate.
+    validations:
+      required: true

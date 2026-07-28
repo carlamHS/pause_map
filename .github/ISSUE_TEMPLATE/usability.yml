@@ -1,0 +1,15 @@
+name: Usability feedback
+description: Share non-sensitive feedback about the public demo.
+labels: [usability]
+body:
+  - type: markdown
+    attributes:
+      value: "Use fictional examples only. Do not post real reflection content, health information, financial details, or crisis information."
+  - type: textarea
+    attributes:
+      label: What felt clear or unclear?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Suggested improvement
