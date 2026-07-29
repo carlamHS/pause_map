@@ -4,7 +4,9 @@ import { assessSafety, type SafetyLevel } from '../lib/safety'
 import { pressureOptions } from '../lib/interview'
 import type { Reflection } from '../types'
 import { now, uid } from '../types'
+import type { PolishContext } from '../lib/model'
 import { SafetyNotice } from './SafetyNotice'
+import { PolishWithLocalAI } from './PolishWithLocalAI'
 
 type Props = { onExit: () => void; onSave: (reflection: Reflection) => Promise<void>; onDeep: () => void }
 type Outcome = NonNullable<Reflection['decision']>['outcome']
@@ -18,6 +20,12 @@ const outcomeOptions: { value: Outcome; label: string; detail: string }[] = [
   { value: 'none', label: 'Do nothing for now', detail: 'Let the urge pass without answering it.' },
 ]
 
+const rapidPolishContexts: Record<'urge' | 'trigger' | 'note', PolishContext> = {
+  urge: { field: 'What you feel you must do', category: 'Action urge', goal: 'Clearly express the action the user feels pulled, pressured, or compelled to take.', preserve: 'The exact action, urgency, uncertainty, and modal language such as want, need, must, should, or feel like.', boundary: 'Do not turn the urge into a decision, recommendation, plan, motive, judgment, or safer alternative.' },
+  trigger: { field: 'What happened before the urge', category: 'Event, signal, observation, or memory', goal: 'Clearly describe what the user noticed, saw, heard, read, or remembered before the urge.', preserve: 'Who or what was involved, sequence, timeframe, uncertainty, and observable details.', boundary: 'Do not add feelings, bodily sensations, motives, meanings, causes, predictions, or advice.' },
+  note: { field: 'A note for later', category: 'Personal note', goal: 'Clearly express the note the user wrote for their later self.', preserve: 'The exact reminder, commitment, timing, uncertainty, and point of view.', boundary: 'Do not add advice, a different action, interpretation, or any detail not supplied by the user.' },
+}
+
 export function RapidPause({ onExit, onSave, onDeep }: Props) {
   const [step, setStep] = useState(0)
   const [urge, setUrge] = useState('')
@@ -28,6 +36,7 @@ export function RapidPause({ onExit, onSave, onDeep }: Props) {
   const [saved, setSaved] = useState(false)
   const [safety, setSafety] = useState<SafetyLevel>('none')
   const [saveError, setSaveError] = useState('')
+  const [polishedFrom, setPolishedFrom] = useState<Record<string, string>>({})
 
   const progress = useMemo(() => `${Math.min(step + 1, 4)} of 4`, [step])
   function checkText(field: 'urge' | 'trigger' | 'note', value: string) {
@@ -39,7 +48,12 @@ export function RapidPause({ onExit, onSave, onDeep }: Props) {
   }
 
   function restart() {
-    setStep(0); setUrge(''); setTrigger(''); setPressure(undefined); setOutcome('delay'); setNote(''); setSaved(false); setSafety('none'); setSaveError('')
+    setStep(0); setUrge(''); setTrigger(''); setPressure(undefined); setOutcome('delay'); setNote(''); setSaved(false); setSafety('none'); setSaveError(''); setPolishedFrom({})
+  }
+
+  function applyPolish(field: 'urge' | 'trigger' | 'note', value: string, original?: string) {
+    checkText(field, value)
+    setPolishedFrom((previous) => { const copy = { ...previous }; if (original) copy[field] = original; else delete copy[field]; return copy })
   }
 
   async function finish() {
@@ -49,9 +63,9 @@ export function RapidPause({ onExit, onSave, onDeep }: Props) {
       id: uid('reflection'), mode: 'rapid', createdAt: timestamp, updatedAt: timestamp,
       title: urge.trim().slice(0, 64) || 'A rapid pause', status: 'completed', commandPressure: pressure,
       nodes: [
-        { id: triggerId, type: 'trigger', lane: 'outside', label: trigger || 'No trigger added', provenance: { source: 'user', createdAt: timestamp }, status: 'confirmed' },
-        { id: urgeId, type: 'urge', lane: 'inside', label: urge, provenance: { source: 'user', createdAt: timestamp }, status: 'confirmed' },
-        { id: actionId, type: 'action', lane: 'choice', label: note || outcomeOptions.find((item) => item.value === outcome)?.label || outcome, provenance: { source: 'user', createdAt: timestamp }, status: 'confirmed' },
+        { id: triggerId, type: 'trigger', lane: 'outside', label: trigger || 'No trigger added', provenance: { source: polishedFrom.trigger ? 'user_confirmed' : 'user', originalText: polishedFrom.trigger, createdAt: timestamp, confirmedAt: polishedFrom.trigger ? timestamp : undefined }, status: 'confirmed' },
+        { id: urgeId, type: 'urge', lane: 'inside', label: urge, provenance: { source: polishedFrom.urge ? 'user_confirmed' : 'user', originalText: polishedFrom.urge, createdAt: timestamp, confirmedAt: polishedFrom.urge ? timestamp : undefined }, status: 'confirmed' },
+        { id: actionId, type: 'action', lane: 'choice', label: note || outcomeOptions.find((item) => item.value === outcome)?.label || outcome, provenance: { source: polishedFrom.note ? 'user_confirmed' : 'user', originalText: polishedFrom.note, createdAt: timestamp, confirmedAt: polishedFrom.note ? timestamp : undefined }, status: 'confirmed' },
       ],
       edges: [
         { id: uid('edge'), from: triggerId, to: urgeId, relation: 'triggered' },
@@ -82,12 +96,14 @@ export function RapidPause({ onExit, onSave, onDeep }: Props) {
         <span className="kicker"><span /> Start with the command</span><h1>What do you feel you <em>must</em><br />do right now?</h1>
         <p>Use the words already in your head. You do not need to explain yet.</p>
         <div className="input-wrap"><textarea autoFocus value={urge} onChange={(e) => checkText('urge', e.target.value)} placeholder="I need to…" rows={4} aria-label="What you feel you must do" /></div>
+        <PolishWithLocalAI key={step} value={urge} context={rapidPolishContexts.urge} onApply={(value, original) => applyPolish('urge', value, original)} />
         <button className="primary-button next-button" disabled={!urge.trim()} onClick={() => setStep(1)}>Continue <ArrowRight size={17} /></button>
       </>}
       {step === 1 && <>
         <span className="kicker"><span /> Separate event from meaning</span><h1>What happened just<br /><em>before</em> the urge?</h1>
         <p>Something you saw, heard, remembered, or noticed. A short answer is enough.</p>
         <div className="input-wrap"><textarea autoFocus value={trigger} onChange={(e) => checkText('trigger', e.target.value)} placeholder="I saw / heard / remembered…" rows={4} aria-label="What happened before the urge" /></div>
+        <PolishWithLocalAI key={step} value={trigger} context={rapidPolishContexts.trigger} onApply={(value, original) => applyPolish('trigger', value, original)} />
         <button className="primary-button next-button" disabled={!trigger.trim()} onClick={() => setStep(2)}>Continue <ArrowRight size={17} /></button>
       </>}
       {step === 2 && <>
@@ -101,6 +117,7 @@ export function RapidPause({ onExit, onSave, onDeep }: Props) {
         <p>Delay is not always the answer. Choose what makes the decision more deliberate.</p>
         <div className="outcome-grid">{outcomeOptions.map((item) => <button className={outcome === item.value ? 'selected' : ''} key={item.value} onClick={() => setOutcome(item.value)}><span className="radio"><i /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span></button>)}</div>
         <label className="field-label">A note for later <span>Optional</span><input value={note} onChange={(e) => checkText('note', e.target.value)} placeholder="What do you want your later self to remember?" /></label>
+        <PolishWithLocalAI key={step} value={note} context={rapidPolishContexts.note} onApply={(value, original) => applyPolish('note', value, original)} />
         <button className="primary-button next-button" onClick={finish}>Save this pause <ShieldCheck size={17} /></button>
       </>}
     </section>

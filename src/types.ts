@@ -43,13 +43,26 @@ export const reflectionSchema = z.object({
   }).optional(),
 })
 
+export const compassProfileSchema = z.object({
+  id: z.literal('my-compass'),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  sourceReflectionIds: z.array(z.string()),
+  values: z.string().min(1).max(900),
+  pressurePatterns: z.string().min(1).max(900),
+  choicePractices: z.string().min(1).max(900),
+  openQuestion: z.string().min(1).max(600),
+  provenance: provenanceSchema,
+})
+
 export type Provenance = z.infer<typeof provenanceSchema>
 export type NodeType = z.infer<typeof nodeTypeSchema>
 export type MapNode = z.infer<typeof mapNodeSchema>
 export type MapEdge = z.infer<typeof mapEdgeSchema>
 export type Reflection = z.infer<typeof reflectionSchema>
+export type CompassProfile = z.infer<typeof compassProfileSchema>
 
-export type AppView = 'home' | 'rapid' | 'deep' | 'map' | 'library' | 'settings' | 'about'
+export type AppView = 'home' | 'rapid' | 'deep' | 'map' | 'library' | 'compass' | 'settings' | 'about'
 
 export const now = () => new Date().toISOString()
 export const uid = (prefix = 'id') => `${prefix}_${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`
