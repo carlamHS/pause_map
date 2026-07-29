@@ -46,7 +46,7 @@ The conversational sequence is: observed trigger → feeling/body response → a
 
 States are `idle`, `capture_urge`, `capture_trigger`, `assess_pressure`, `choose_barrier`, and `complete` for Rapid Pause. Deep Map uses `trigger`, `emotion`, `urge`, `interpretation`, `value`, `promise`, `mindset`, `action`, and `complete`.
 
-Every submitted answer passes through safety routing, schema validation, provenance assignment, and then map projection. Model output enters a separate `suggested` state. Only explicit acceptance changes it to `user_confirmed`; rejection removes it without rewriting the user's source text. “I don't know” is valid input, and optional states can be skipped.
+Every submitted answer passes through safety routing, schema validation, provenance assignment, and then map projection. Optional local-AI rewrites are requested explicitly, shown as a separate preview, and only become `user_confirmed` after acceptance; Undo restores the exact original text. “I don't know” is valid input, and optional states can be skipped.
 
 ## 8. Visual map
 
@@ -58,7 +58,7 @@ Three lanes reduce graph complexity: **Outside me** contains observed triggers a
 
 ## 10. Local LLM architecture
 
-`LocalModelAdapter` separates product logic from model providers. The included Ollama adapter performs a short health check, enforces a 12-second timeout, requests JSON, parses it through a strict suggestion schema, and never mutates application state. The default target is configurable and intentionally not auto-connected. Model context should contain only the active reflection plus retrieved relevant snippets—not the full archive.
+`LocalModelAdapter` separates product logic from model providers. The Ollama adapter performs a short health check, enforces a 12-second timeout, requests JSON, parses it through strict schemas, and never mutates application state without user confirmation. It can polish one active answer or create an editable My Compass draft from confirmed wording in up to twelve recent reflections. The default target is the local `127.0.0.1` endpoint and is never contacted automatically.
 
 Future capability levels are: structured non-AI, local extraction, local conversation, and an optional larger local model. A Web Worker or local HTTP bridge should isolate inference. Embeddings should be locally produced and stored, with pattern candidates requiring confirmation.
 
@@ -90,14 +90,11 @@ Baseline: current Chromium, Firefox, and Safari with JavaScript and IndexedDB. S
 
 ## 17. MVP scope
 
-Included: the two complete flows, qualitative command pressure, progressive map, local persistence, provenance, encrypted backup/restore, deletion, safety interruption, PWA shell, offline fallback, local-model abstraction, responsive UI, and unit tests. Excluded: live model setup UX, embeddings and cross-session patterns, scheduled reviews, browser extension, sync, collaborative or clinician views, speech recognition, and graph editing gestures.
+Included: the two complete flows, qualitative command pressure, progressive map, local persistence, provenance, encrypted backup/restore, deletion, safety interruption, PWA shell, offline fallback, opt-in local Ollama rewrites, editable My Compass drafts, responsive UI, and unit tests. Excluded: embeddings and automatic pattern detection, scheduled reviews, browser extension, sync, collaborative or clinician views, speech recognition, and graph editing gestures.
 
 ## 18. Roadmap
 
-- **Phase 1 — validate the pause:** usability test Rapid Pause under mild simulated activation; refine language, timings, and save/exit behaviour.
-- **Phase 2 — private intelligence:** local-model onboarding, worker isolation, richer confirm/reject suggestion UI, automated backup recovery checks, and model-file controls.
-- **Phase 3 — useful memory:** local embeddings, tentative repeated-pattern proposals, delayed-decision reviews, and quiet device-local reminders.
-- **Phase 4 — portability:** audited optional encrypted sync/share target and extension capture, only if user research shows the value outweighs privacy cost.
+The delivery roadmap is maintained in [ROADMAP.md](ROADMAP.md). The next milestone is trustworthy saved-map correction and provenance. Delayed-decision reviews follow only after users can correct existing interpretations and inspect the origin of accepted wording.
 
 ## 19. Risks, assumptions, and open questions
 

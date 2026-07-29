@@ -8,13 +8,17 @@ Pause Map is a local-first reflection tool for the moment between an emotionally
 
 Pause Map is a reflection tool, not therapy, diagnosis, crisis support, medical advice, or financial advice. If someone may be in immediate danger, contact local emergency services now.
 
-The public demo works without an account, API key, server, or local model. It includes a deterministic Rapid Pause and Deep Map; its optional Ollama adapter is not connected in the public demo.
+The public demo works without an account, API key, server, or local model. It includes deterministic Rapid Pause and Deep Map flows. Optional Ollama features can polish a single answer or create a tentative My Compass draft only after the user explicitly asks.
 
 ## Privacy at a glance
 
-Reflection text is stored in IndexedDB in the visitor’s browser. Pause Map does not operate a reflection-content server, use hosted models, or add analytics that collect reflection text. Clearing browser data can erase local reflections, and another person using the same unlocked browser profile may be able to access them. Encrypted backups can only be restored with their passphrase.
+Reflection text is stored in IndexedDB in the visitor’s browser. Pause Map does not operate a reflection-content server, use hosted models, or add analytics that collect reflection text. If the visitor explicitly uses Ollama, the selected text is sent to the Ollama process running on their own device. Clearing browser data can erase local reflections, and another person using the same unlocked browser profile may be able to access them. Encrypted backups can only be restored with their passphrase.
 
 Read the complete [privacy explanation](PRIVACY.md) and [security guidance](SECURITY.md).
+
+## Optional local AI
+
+Ollama is never required. When available, it produces a reviewable rewrite or a tentative My Compass draft; it cannot silently replace user text. Accepted rewrites retain the original wording for Undo and provenance. See [local Ollama setup](docs/OLLAMA.md).
 
 ## Run locally
 
@@ -62,7 +66,7 @@ The repository intentionally contains no real reflection data. See [demo asset g
 
 - Safety routing is a limited, automated text check; it is not a clinical assessment and may miss important situations.
 - The map is read-only in this MVP. Start a new reflection when wording no longer fits.
-- Speech input, scheduled reviews, pattern discovery, graph editing, local-model setup, sync, and account features are out of scope.
+- Speech input, scheduled reviews, pattern discovery, graph editing, sync, and account features are out of scope.
 - Local browser storage can be cleared or unavailable; export backups for anything important.
 - The project has no licence yet. The repository owner must choose one before accepting outside code contributions or reuse.
 
@@ -70,4 +74,4 @@ The repository intentionally contains no real reflection data. See [demo asset g
 
 Contributions and usability feedback are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Never include real reflection content, health information, contact details, or crisis information in a public GitHub issue.
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes and [docs/PRODUCT.md](docs/PRODUCT.md) for the original product and system design.
+See [CHANGELOG.md](CHANGELOG.md) for release notes, [docs/PRODUCT.md](docs/PRODUCT.md) for the product and system design, and [docs/ROADMAP.md](docs/ROADMAP.md) for the full product cycle and detailed next milestone.

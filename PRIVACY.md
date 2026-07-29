@@ -4,13 +4,13 @@ Pause Map is designed to work without an account or a Pause Map server.
 
 ## What is stored
 
-Completed reflections are stored in IndexedDB in the browser profile currently being used. This includes the reflection text, its map structure, timestamps, mode, decision metadata, and provenance metadata. The application does not send this information to a Pause Map server because the application has no server component.
+Completed reflections and an approved My Compass profile are stored in IndexedDB in the browser profile currently being used. This includes reflection text, map structure, timestamps, decision metadata, provenance metadata, and any original wording retained for Undo. The application does not send this information to a Pause Map server because the application has no server component.
 
 ## What is not collected
 
-The public demo has no account system, cloud database, hosted model, remote analytics, advertising SDK, session recording, or reflection-content telemetry. It does not intentionally transmit reflection text, emotions, beliefs, screenshots, or safety-related text.
+The public demo has no account system, cloud database, hosted model, remote analytics, advertising SDK, session recording, or reflection-content telemetry. It does not transmit reflection text to Pause Map or another remote service.
 
-The included Ollama adapter is not connected in the public demo. If a future local setup enables it, its intended endpoint is a service running on the same machine; this repository does not provide a hosted model endpoint.
+Optional Ollama features run only after the visitor chooses **Polish with local AI** or **Create local draft**. The selected field text, or the user-confirmed reflection text used to make a Compass draft, is sent to an Ollama service at `127.0.0.1` on the same machine. Pause Map does not provide a hosted model endpoint or an API key. Users who want this boundary must select a locally downloaded model rather than an Ollama cloud model.
 
 ## Browser-storage limits
 
@@ -26,7 +26,7 @@ Safety-related phrase checks run in the browser. Their input is not logged or tr
 
 ## Your choices
 
-You can delete an individual reflection, delete all local Pause Map data, and create or restore encrypted backups from Settings. Deleting browser data through browser settings may also delete reflections.
+You can delete an individual reflection, delete My Compass, delete all local Pause Map data, and create or restore encrypted backups from Settings. Encrypted exports include My Compass when one has been saved. Deleting browser data through browser settings may also delete reflections.
 
 ## Changes to this document
 

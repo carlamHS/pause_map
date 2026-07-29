@@ -1,4 +1,4 @@
-import { BookOpen, CircleHelp, Home, Map, Plus, Settings, Sparkles } from 'lucide-react'
+import { BookOpen, CircleHelp, Compass, Home, Map, Plus, Settings, Sparkles } from 'lucide-react'
 import type { AppView } from '../types'
 import { Brand } from './Brand'
 
@@ -8,6 +8,7 @@ const nav = [
   { id: 'home' as const, label: 'Today', icon: Home },
   { id: 'map' as const, label: 'My map', icon: Map },
   { id: 'library' as const, label: 'Reflections', icon: BookOpen },
+  { id: 'compass' as const, label: 'My Compass', icon: Compass },
 ]
 
 export function Shell({ view, onNavigate, children }: Props) {

@@ -5,6 +5,7 @@ import { assessSafety, type SafetyLevel } from '../lib/safety'
 import type { MapNode, Reflection } from '../types'
 import { now, uid } from '../types'
 import { SafetyNotice } from './SafetyNotice'
+import { PolishWithLocalAI } from './PolishWithLocalAI'
 
 type Props = { onExit: () => void; onSave: (reflection: Reflection) => Promise<void>; onViewMap: (id: string) => void }
 
@@ -15,14 +16,15 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState('')
   const [suggested, setSuggested] = useState(false)
+  const [polishedFrom, setPolishedFrom] = useState<Record<string, string>>({})
   const [savedId, setSavedId] = useState<string>()
   const [safety, setSafety] = useState<SafetyLevel>('none')
   const [saveError, setSaveError] = useState('')
   const current = deepSteps[step]
 
   const nodes = useMemo<MapNode[]>(() => deepSteps.slice(0, step).filter((s) => answers[s.id]).map((s) => ({
-    id: `preview_${s.id}`, type: s.type, lane: s.lane, label: answers[s.id], provenance: { source: s.id === 'mindset' && suggested ? 'user_confirmed' : 'user', createdAt: now() }, status: 'confirmed',
-  })), [answers, step, suggested])
+    id: `preview_${s.id}`, type: s.type, lane: s.lane, label: answers[s.id], provenance: { source: polishedFrom[s.id] ? 'user_confirmed' : s.id === 'mindset' && suggested ? 'system' : 'user', originalText: polishedFrom[s.id], createdAt: now() }, status: 'confirmed',
+  })), [answers, polishedFrom, step, suggested])
 
   function advance() {
     const answer = draft.trim()
@@ -55,7 +57,7 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
     const timestamp = now(), id = uid('reflection')
     const completeNodes: MapNode[] = deepSteps.filter((s) => finalAnswers[s.id]).map((s) => ({
       id: uid('node'), type: s.type, lane: s.lane, label: finalAnswers[s.id],
-      provenance: { source: s.id === 'mindset' && suggested ? 'user_confirmed' : 'user', createdAt: timestamp, confirmedAt: s.id === 'mindset' && suggested ? timestamp : undefined }, status: 'confirmed',
+      provenance: { source: polishedFrom[s.id] ? 'user_confirmed' : s.id === 'mindset' && suggested ? 'system' : 'user', originalText: polishedFrom[s.id], createdAt: timestamp, confirmedAt: polishedFrom[s.id] ? timestamp : undefined }, status: 'confirmed',
     }))
     const edges = completeNodes.slice(1).map((node, index) => ({ id: uid('edge'), from: completeNodes[index].id, to: node.id, relation: (node.type === 'interpretation' ? 'interpreted_as' : node.type === 'value' ? 'threatened' : node.type === 'promise' ? 'promised_relief_from' : node.type === 'mindset' ? 'reframed_as' : 'followed_by') as Reflection['edges'][number]['relation'] }))
     try {
@@ -65,7 +67,7 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
   }
 
   function restart() {
-    setStep(0); setAnswers({}); setDraft(''); setSuggested(false); setSavedId(undefined); setSafety('none'); setSaveError('')
+    setStep(0); setAnswers({}); setDraft(''); setSuggested(false); setPolishedFrom({}); setSavedId(undefined); setSafety('none'); setSaveError('')
   }
 
   if (safety === 'urgent') return <div className="focus-page urgent-page"><SafetyNotice level="urgent" onExit={onExit} /></div>
@@ -97,6 +99,7 @@ export function DeepMap({ onExit, onSave, onViewMap }: Props) {
         <span className="kicker"><span /> {current.eyebrow}</span><h1>{current.question}</h1><p>{current.hint}</p>
         {current.id === 'mindset' && <div className="suggestion-note"><Sparkles size={17} /><div><strong>Starter wording—not a conclusion</strong><span>This was drafted by the offline guide from your own words. Edit it until it feels believable.</span></div></div>}
         <div className="input-wrap"><textarea autoFocus key={current.id} value={draft} onChange={(e) => { setDraft(e.target.value); setSafety(assessSafety(e.target.value)) }} placeholder={current.id === 'emotion' ? 'Anxious, restless, tight chest… or “I don’t know”' : 'Write what comes to mind…'} rows={current.id === 'mindset' ? 6 : 5} aria-label={current.question} />{current.id === 'mindset' && <span className="edit-badge"><Pencil size={12} /> Editable</span>}</div>
+        <PolishWithLocalAI value={draft} context={current.polishContext} onApply={(next, original) => { setDraft(next); setSafety(assessSafety(next)); setPolishedFrom((previous) => { const copy = { ...previous }; if (original) copy[current.id] = original; else delete copy[current.id]; return copy }) }} />
         <div className="deep-actions">{current.optional && <button className="quiet-button" onClick={advance}>I’m not sure—skip</button>}<button className="primary-button" disabled={!draft.trim() && !current.optional} onClick={step === deepSteps.length - 1 ? finish : advance}>{step === deepSteps.length - 1 ? 'Save my map' : 'Add to my map'} {step === deepSteps.length - 1 ? <ShieldCheck size={17} /> : <ArrowRight size={17} />}</button></div>
       </section>
       {saveError && <p className="form-message error" role="alert">{saveError}</p>}
